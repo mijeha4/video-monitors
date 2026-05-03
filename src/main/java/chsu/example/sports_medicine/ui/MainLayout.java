@@ -15,7 +15,7 @@ public class MainLayout extends AppLayout {
     public MainLayout() {
         createHeader();
         createDrawer();
-        addClassName("monitors-app");
+        addClassName("video-monitors-app");
     }
 
     private void createHeader() {

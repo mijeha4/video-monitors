@@ -2,6 +2,7 @@ package chsu.example.sports_medicine.repository;
 
 import chsu.example.sports_medicine.model.Review;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -12,5 +13,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> search(@Param("filter") String filter);
 
     long countByMonitorId(Long monitorId);
-    void deleteByMonitorId(Long monitorId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Review r WHERE r.monitor.id = :monitorId")
+    void deleteByMonitorId(@Param("monitorId") Long monitorId);
 }

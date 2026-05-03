@@ -16,6 +16,13 @@ public class WarehouseService {
         return warehouseRepository.findAll();
     }
 
+    public List<Warehouse> findAll(String filterText) {
+        if (filterText == null || filterText.isEmpty()) {
+            return warehouseRepository.findAll();
+        }
+        return warehouseRepository.search(filterText);
+    }
+
     public void save(Warehouse warehouse) {
         warehouseRepository.save(warehouse);
     }

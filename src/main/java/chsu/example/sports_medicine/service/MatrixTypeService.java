@@ -53,8 +53,8 @@ public class MatrixTypeService {
         for (Monitor monitor : monitors) {
             warehouseRepository.deleteByMonitorId(monitor.getId());
             reviewRepository.deleteByMonitorId(monitor.getId());
-            monitorRepository.delete(monitor);
         }
+        monitorRepository.deleteByMatrixTypeId(id);
         matrixTypeRepository.deleteById(id);
     }
 }

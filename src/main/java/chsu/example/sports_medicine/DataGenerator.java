@@ -15,7 +15,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Component
 @RequiredArgsConstructor
 public class DataGenerator implements CommandLineRunner {
 

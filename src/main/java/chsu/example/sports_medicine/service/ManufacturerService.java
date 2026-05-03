@@ -53,8 +53,8 @@ public class ManufacturerService {
         for (Monitor monitor : monitors) {
             warehouseRepository.deleteByMonitorId(monitor.getId());
             reviewRepository.deleteByMonitorId(monitor.getId());
-            monitorRepository.delete(monitor);
         }
+        monitorRepository.deleteByManufacturerId(id);
         manufacturerRepository.deleteById(id);
     }
 }

@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>chsu.example</groupId>
-	<artifactId>sports-medicine</artifactId>
+	<artifactId>video-monitors</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>sports-medicine-app</name>
+	<name>video-monitors-app</name>
 	<description>Kursovaya Java</description>
 	<url/>
 	<licenses>

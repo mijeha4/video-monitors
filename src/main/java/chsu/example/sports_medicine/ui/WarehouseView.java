@@ -13,7 +13,9 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Route;
 
 @Route(value = "warehouse", layout = MainLayout.class)
@@ -48,7 +50,7 @@ public class WarehouseView extends VerticalLayout {
         content.setSizeFull();
 
         add(getToolbar(), content);
-        updateList();
+        updateList("");
         closeEditor();
     }
 
@@ -63,13 +65,19 @@ public class WarehouseView extends VerticalLayout {
     }
 
     private HorizontalLayout getToolbar() {
+        TextField filterText = new TextField();
+        filterText.setPlaceholder("Поиск по монитору...");
+        filterText.setClearButtonVisible(true);
+        filterText.setValueChangeMode(ValueChangeMode.LAZY);
+        filterText.addValueChangeListener(e -> updateList(e.getValue()));
+
         Button addButton = new Button("Добавить на склад");
         addButton.addClickListener(click -> {
             grid.deselectAll();
             editWarehouse(new Warehouse());
         });
 
-        return new HorizontalLayout(addButton);
+        return new HorizontalLayout(filterText, addButton);
     }
 
     private VerticalLayout createFormLayout() {
@@ -85,7 +93,7 @@ public class WarehouseView extends VerticalLayout {
         save.addClickListener(event -> {
             if (binder.validate().isOk() && currentWarehouse != null) {
                 warehouseService.save(currentWarehouse);
-                updateList();
+                updateList("");
                 closeEditor();
             }
         });
@@ -95,7 +103,7 @@ public class WarehouseView extends VerticalLayout {
                 String itemName = currentWarehouse.getMonitor() != null ? currentWarehouse.getMonitor().getModelName() : "ID " + currentWarehouse.getId();
                 CascadeDeleteDialog dialog = new CascadeDeleteDialog("записи на складе", itemName, java.util.Collections.emptyMap(), () -> {
                     warehouseService.delete(currentWarehouse);
-                    updateList();
+                    updateList("");
                     closeEditor();
                     Notification.show("Запись удалена со склада");
                 });
@@ -111,7 +119,7 @@ public class WarehouseView extends VerticalLayout {
         return form;
     }
 
-    private void updateList() { grid.setItems(warehouseService.findAll()); }
+    private void updateList(String filterText) { grid.setItems(warehouseService.findAll(filterText)); }
     private void editWarehouse(Warehouse warehouse) {
         if (warehouse == null) closeEditor();
         else { currentWarehouse = warehouse; binder.setBean(currentWarehouse); }
