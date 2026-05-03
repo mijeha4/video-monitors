@@ -19,7 +19,7 @@ public class CascadeDeleteDialog extends Dialog {
         setCloseOnEsc(true);
         setCloseOnOutsideClick(false);
 
-        H2 title = new H2("Внимание! Удаление " + entityName.toLowerCase() + " " + entityDisplayName + " приведет к удалению следующих связанных данных:");
+        H2 title = new H2("Внимание! Удаление " + entityName.toLowerCase() + " \"" + entityDisplayName + "\" приведет к удалению следующих связанных данных:");
         title.getStyle().set("color", "var(--lumo-error-color)");
 
         VerticalLayout dependenciesLayout = new VerticalLayout();
@@ -27,23 +27,18 @@ public class CascadeDeleteDialog extends Dialog {
         dependenciesLayout.setPadding(false);
 
         if (dependencies.isEmpty() || dependencies.values().stream().allMatch(count -> count == 0)) {
-            // Нет зависимостей, простой диалог
-            Paragraph noDepsMessage = new Paragraph("Вы уверены, что хотите удалить " + entityName.toLowerCase() + " " + entityDisplayName + "?");
+            Paragraph noDepsMessage = new Paragraph("Вы уверены, что хотите удалить " + entityName.toLowerCase() + " \"" + entityDisplayName + "\"?");
             add(noDepsMessage);
         } else {
-            // Есть зависимости, показать список
             for (Map.Entry<String, Long> entry : dependencies.entrySet()) {
                 if (entry.getValue() > 0) {
                     HorizontalLayout depRow = new HorizontalLayout();
                     depRow.setAlignItems(com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment.CENTER);
                     depRow.setSpacing(true);
-
                     Span icon = new Span(VaadinIcon.WARNING.create());
                     icon.getStyle().set("color", "var(--lumo-error-color)");
-
                     Span text = new Span(entry.getKey() + ": " + entry.getValue());
                     text.addClassNames(LumoUtility.FontWeight.BOLD);
-
                     depRow.add(icon, text);
                     dependenciesLayout.add(depRow);
                 }
@@ -57,18 +52,14 @@ public class CascadeDeleteDialog extends Dialog {
         });
         confirmButton.getStyle().set("color", "var(--lumo-error-color)");
         confirmButton.addClassNames(LumoUtility.Background.ERROR_10);
-
         Button cancelButton = new Button("Отмена", event -> close());
-
         HorizontalLayout buttonsLayout = new HorizontalLayout(confirmButton, cancelButton);
         buttonsLayout.setJustifyContentMode(com.vaadin.flow.component.orderedlayout.FlexComponent.JustifyContentMode.END);
         buttonsLayout.setSpacing(true);
-
         VerticalLayout layout = new VerticalLayout();
         layout.setSpacing(true);
         layout.setPadding(true);
         layout.add(buttonsLayout);
-
         add(layout);
     }
 }

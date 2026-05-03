@@ -9,23 +9,26 @@ import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
-@PageTitle("Спортивная медицина")
+@PageTitle("Система управления видеомониторами")
 public class MainLayout extends AppLayout {
 
     public MainLayout() {
         createHeader();
         createDrawer();
-        addClassName("sports-medicine-app");
+        addClassName("monitors-app");
     }
 
     private void createHeader() {
         DrawerToggle toggle = new DrawerToggle();
         toggle.getElement().setAttribute("aria-label", "Меню");
 
-        Header header = new Header(toggle);
+        com.vaadin.flow.component.html.H1 title = new com.vaadin.flow.component.html.H1("Система управления видеомониторами");
+        title.getStyle().set("font-size", "var(--lumo-font-size-l)").set("margin", "0");
+
+        Header header = new Header(toggle, title);
         header.addClassNames(
             "bg-base", "border-b", "border-contrast-10",
-            "box-border", "flex", "h-xl", "items-center", "justify-between", "w-full", "px-m"
+            "box-border", "flex", "h-xl", "items-center", "w-full", "px-m", "gap-m"
         );
 
         addToNavbar(header);
@@ -35,13 +38,11 @@ public class MainLayout extends AppLayout {
         SideNav sideNav = new SideNav();
 
         sideNav.addItem(
-            new SideNavItem("Главная страница", MainView.class, VaadinIcon.DESKTOP.create()),
-            new SideNavItem("Атлеты", AthletesView.class, VaadinIcon.USERS.create()),
-            new SideNavItem("Доктора", DoctorsView.class, VaadinIcon.DOCTOR.create()),
-            new SideNavItem("Тип проверки", ExaminationsView.class, VaadinIcon.CHECK_SQUARE_O.create()),
-            new SideNavItem("Мед. осмотр", MedicalExaminationsView.class, VaadinIcon.HEART.create()),
-            new SideNavItem("Физио показатели", PhysioIndicatorsView.class, VaadinIcon.CHART.create()),
-            new SideNavItem("Рекомендации", RecommendationsView.class, VaadinIcon.LIGHTBULB.create()),
+            new SideNavItem("Мониторы", MainView.class, VaadinIcon.DESKTOP.create()),
+            new SideNavItem("Производители", ManufacturerView.class, VaadinIcon.FACTORY.create()),
+            new SideNavItem("Матрицы", MatrixTypeView.class, VaadinIcon.GRID_BIG.create()),
+            new SideNavItem("Склад", WarehouseView.class, VaadinIcon.ARCHIVE.create()),
+            new SideNavItem("Отзывы", ReviewView.class, VaadinIcon.COMMENT.create()),
             new SideNavItem("Дэшборд", DashboardView.class, VaadinIcon.DASHBOARD.create())
         );
 

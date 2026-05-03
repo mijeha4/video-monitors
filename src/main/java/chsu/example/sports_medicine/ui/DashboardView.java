@@ -1,176 +1,102 @@
 package chsu.example.sports_medicine.ui;
 
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.router.Route;
-
+import chsu.example.sports_medicine.service.MonitorService;
 import com.vaadin.flow.component.charts.Chart;
 import com.vaadin.flow.component.charts.model.AxisType;
 import com.vaadin.flow.component.charts.model.ChartType;
 import com.vaadin.flow.component.charts.model.Configuration;
 import com.vaadin.flow.component.charts.model.DataSeries;
 import com.vaadin.flow.component.charts.model.DataSeriesItem;
-import com.vaadin.flow.component.charts.model.PlotOptionsPie;
-import com.vaadin.flow.component.charts.model.XAxis;
 import com.vaadin.flow.component.charts.model.PlotOptionsColumn;
+import com.vaadin.flow.component.charts.model.XAxis;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.Route;
 
-import chsu.example.sports_medicine.model.Athlete;
-import chsu.example.sports_medicine.service.AthleteService;
-import chsu.example.sports_medicine.service.DoctorService;
-import chsu.example.sports_medicine.service.MedicalExaminationService;
-import chsu.example.sports_medicine.service.RecommendationService;
-import chsu.example.sports_medicine.service.PhysioIndicatorService;
-
-import org.springframework.beans.factory.annotation.Autowired;
-
-import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Route(value = "dashboard", layout = MainLayout.class)
 public class DashboardView extends VerticalLayout {
 
-    private final AthleteService athleteService;
-    private final RecommendationService recommendationService;
+    private final MonitorService monitorService;
 
-    @Autowired
-    public DashboardView(AthleteService athleteService,
-                        DoctorService doctorService,
-                        MedicalExaminationService medicalExaminationService,
-                        RecommendationService recommendationService,
-                        PhysioIndicatorService physioIndicatorService) {
-        this.athleteService = athleteService;
-        this.recommendationService = recommendationService;
-
+    public DashboardView(MonitorService monitorService) {
+        this.monitorService = monitorService;
+        
         setSizeFull();
         setSpacing(true);
         setPadding(true);
-        addClassName("dashboard-view");
 
-        // Add header and description
-        VerticalLayout headerSection = new VerticalLayout();
-        headerSection.addClassName("header-section");
-        headerSection.add(new com.vaadin.flow.component.html.H1("Медицинский аналитический дэшборд"));
-        headerSection.add(new com.vaadin.flow.component.html.Paragraph("Здесь вы можете видеть ключевые показатели здоровья спортсменов, аналитику обследований и рекомендации для улучшения спортивных результатов."));
-
-        add(headerSection, createKpiSection(), createChartsSection());
+        VerticalLayout header = new VerticalLayout();
+        header.add(new H1("Аналитический дашборд"));
+        header.add(new Paragraph("Ключевая статистика по ассортименту мониторов и их наличию на складе."));
+        
+        add(header, createKpiSection(), createChartSection());
     }
-
 
     private HorizontalLayout createKpiSection() {
         HorizontalLayout kpiLayout = new HorizontalLayout();
         kpiLayout.setWidthFull();
         kpiLayout.setSpacing(true);
 
-        kpiLayout.add(createKpiCard("Всего спортсменов", String.valueOf(athleteService.findAll().size())));
-        kpiLayout.add(createKpiCard("Обследования за месяц", "15")); // Placeholder
-        kpiLayout.add(createKpiCard("Отклонения от нормы", "3")); // Placeholder
-        kpiLayout.add(createKpiCard("Активные рекомендации", String.valueOf(recommendationService.findAll().size())));
+        long totalMonitors = monitorService.countMonitors();
+        Double avgPrice = monitorService.getAveragePrice();
+        Integer totalWarehouse = monitorService.getTotalWarehouseQuantity();
+
+        kpiLayout.add(createKpiCard("Всего моделей в БД", String.valueOf(totalMonitors)));
+        kpiLayout.add(createKpiCard("Средняя цена", String.format("%.2f ₽", avgPrice)));
+        kpiLayout.add(createKpiCard("Единиц на складе", String.valueOf(totalWarehouse)));
 
         return kpiLayout;
     }
 
     private Div createKpiCard(String title, String value) {
         Div card = new Div();
-        card.addClassName("kpi-card");
+        card.getStyle()
+            .set("border", "1px solid var(--lumo-contrast-20pct)")
+            .set("border-radius", "8px")
+            .set("padding", "16px")
+            .set("text-align", "center")
+            .set("background-color", "var(--lumo-base-color)")
+            .set("box-shadow", "0 2px 4px rgba(0,0,0,0.1)")
+            .set("flex", "1"); // Заставляет карточки растягиваться равномерно
 
         H2 titleElement = new H2(title);
+        titleElement.getStyle().set("margin-top", "0").set("font-size", "1.2em").set("color", "var(--lumo-secondary-text-color)");
+        
         Span valueElement = new Span(value);
+        valueElement.getStyle().set("font-size", "2em").set("font-weight", "bold").set("color", "var(--lumo-primary-color)");
 
         card.add(titleElement, valueElement);
         return card;
     }
 
-    private HorizontalLayout createChartsSection() {
-        HorizontalLayout chartsLayout = new HorizontalLayout();
-        chartsLayout.setWidthFull();
-        chartsLayout.setSpacing(true);
+    private Chart createChartSection() {
+        Chart chart = new Chart(ChartType.COLUMN);
+        Configuration conf = chart.getConfiguration();
+        conf.setTitle("Распределение мониторов по производителям");
 
-        chartsLayout.add(createAgeDistributionStats());
-        chartsLayout.add(createSportDistributionStats());
-
-        return chartsLayout;
-    }
-
-        private Chart createAgeDistributionStats() {
-            Chart chart = new Chart(ChartType.COLUMN);
-            chart.addClassName("stats-card");
-
-            Configuration conf = chart.getConfiguration();
-            conf.setTitle("Возрастное распределение спортсменов");
-
-            XAxis xAxis = new XAxis();
-        xAxis.setType(AxisType.CATEGORY); // Говорим графику брать подписи из имен DataSeriesItem
-        xAxis.setTitle("Возрастные группы"); // Необязательно: название самой оси
+        XAxis xAxis = new XAxis();
+        xAxis.setType(AxisType.CATEGORY);
+        xAxis.setTitle("Производитель");
         conf.addxAxis(xAxis);
 
-        List<Athlete> athletes = athleteService.findAll();
+        Map<String, Long> distribution = monitorService.getMonitorsByManufacturer();
 
-        Map<String, Long> ageGroups = athletes.stream()
-                .filter(athlete -> athlete.getDateOfBirth() != null)
-                .map(athlete -> {
-                    int age = LocalDate.now().getYear() - athlete.getDateOfBirth().getYear();
-                    if (age < 20) return "10-19";
-                    else if (age < 30) return "20-29";
-                    else if (age < 40) return "30-39";
-                    else return "40+";
-                })
-                .collect(Collectors.groupingBy(age -> age, Collectors.counting()));
-
-        DataSeries series = new DataSeries("Количество");
-        ageGroups.forEach((ageGroup, count) -> {
-            DataSeriesItem item = new DataSeriesItem(ageGroup, count);
-            series.add(item);
+        DataSeries series = new DataSeries("Количество моделей");
+        distribution.forEach((brand, count) -> {
+            series.add(new DataSeriesItem(brand, count));
         });
-
-        List<String> orderedKeys = List.of("10-19", "20-29", "30-39", "40+");
-        for (String key : orderedKeys) {
-        // Если в какой-то группе никого нет, ставим 0, иначе берем значение из map
-        Long count = ageGroups.getOrDefault(key, 0L);
-        
-        // Первый параметр (key) станет подписью столбца, второй (count) - высотой
-        DataSeriesItem item = new DataSeriesItem(key, count);
-        
-        // Можно раскрасить каждый столбец в свой цвет (по желанию)
-        // item.setColor(DataSeriesItem.Color.parseColor("#HEXCODE")); 
-        
-        series.add(item);
-        }
 
         conf.addSeries(series);
 
         PlotOptionsColumn options = new PlotOptionsColumn();
         options.getDataLabels().setEnabled(true);
-        series.setPlotOptions(options);
-
-        return chart;
-    }
-
-    private Chart createSportDistributionStats() {
-        Chart chart = new Chart(ChartType.PIE);
-        chart.addClassName("stats-card");
-
-        Configuration conf = chart.getConfiguration();
-        conf.setTitle("Распределение по видам спорта");
-
-        Map<String, Long> sportDistribution = athleteService.findAll().stream()
-                .collect(Collectors.groupingBy(Athlete::getSport_type, Collectors.counting()));
-
-        DataSeries series = new DataSeries();
-        sportDistribution.forEach((sport, count) -> {
-            DataSeriesItem item = new DataSeriesItem(sport, count);
-            series.add(item);
-        });
-
-        conf.addSeries(series);
-
-        PlotOptionsPie options = new PlotOptionsPie();
-        options.setAllowPointSelect(true);
-        options.setShowInLegend(true);
         series.setPlotOptions(options);
 
         return chart;

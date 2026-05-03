@@ -4,9 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class SportsMedicineAppApplication {
+public class VideoMonitorsApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SportsMedicineAppApplication.class, args);
+        SpringApplication.run(VideoMonitorsApplication.class, args);
     }
 }
